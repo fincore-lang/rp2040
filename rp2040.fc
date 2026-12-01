@@ -1,7 +1,7 @@
 // Package rp2040 provides safe, zero-GC bare-metal hardware drivers for the
 // Raspberry Pi RP2040 microcontroller (dual-core ARM Cortex-M0+, 264 KiB SRAM).
 // All raw MMIO register accesses are hermetically isolated behind `unsafe { ... }`.
-package rp2040
+package rp2040 with Div, Unsafe
 
 const (
 	PicoLEDPin u32 = 25
