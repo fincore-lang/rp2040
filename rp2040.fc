@@ -166,7 +166,7 @@ func DelayUs(us u32) with Div {
 
 // DelayMs busy-waits for `ms` milliseconds.
 func DelayMs(ms u32) with Div {
-	for i := u32(0); i < ms; i++ {
+	for range ms {
 		DelayUs(1000)
 	}
 }
@@ -205,7 +205,7 @@ func UART0WriteByte(b u8) with Div {
 
 // UART0Write transmits every byte of `msg` over UART0.
 func UART0Write(msg const []byte) with Div {
-	for i := usize(0); i < len(msg); i++ {
-		UART0WriteByte(msg[i])
+	for _, b := range msg {
+		UART0WriteByte(b)
 	}
 }
