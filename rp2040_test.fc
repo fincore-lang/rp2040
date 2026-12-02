@@ -1,0 +1,15 @@
+package rp2040
+
+import "std/testing"
+
+func TestRP2040RegisterMapAndMasks(t *testing.T) {
+	t.AssertEqUint(u64(PicoLEDPin), 25, "Raspberry Pi Pico LED is GPIO 25")
+	t.AssertEqUint(u64(ResetsClr-ResetsBase), 0x3000, "atomic CLR alias offset is +0x3000")
+	t.AssertEqUint(u64(SIOGpioSet-SIOBase), 0x014, "SIO GPIO OUT_SET offset")
+	t.AssertEqUint(u64(SIOGpioClr-SIOBase), 0x018, "SIO GPIO OUT_CLR offset")
+	t.AssertEqUint(u64(SIOGpioXor-SIOBase), 0x01C, "SIO GPIO OUT_XOR offset")
+	t.AssertEqUint(u64(TimerRawL-TimerBase), 0x28, "1 MHz timer RAWL offset")
+	t.AssertEqUint(u64(ResetIOBank0), 1<<5, "IO_BANK0 reset bit")
+	t.AssertEqUint(u64(ResetPadsBank0), 1<<8, "PADS_BANK0 reset bit")
+	t.AssertEqUint(u64(ResetUART0), 1<<22, "UART0 reset bit")
+}
