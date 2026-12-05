@@ -21,7 +21,7 @@ func main() with Div {
 	rp2040.InitGPIO(rp2040.PicoLEDPin)
 	rp2040.PinSetOutput(rp2040.PicoLEDPin)
 	rp2040.UART0Init(67, 52) // 115200 baud @ 125 MHz
-	rp2040.UART0Write(strView("FinCore RP2040 ready!\r\n"))
+	rp2040.UART0Write(const []byte("FinCore RP2040 ready!\r\n"))
 
 	var cycle u32 = 0
 	for {
