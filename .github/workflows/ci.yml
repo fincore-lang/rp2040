@@ -27,3 +27,5 @@ jobs:
           finc test -v .
           finc build --target=rp2040 -o /tmp/blink.uf2 ./examples/blink
           finc mem --target=rp2040 ./examples/blink
+          finc build --target=rp2040 -o /tmp/fibers.uf2 ./examples/fibers
+          finc mem --target=rp2040 ./examples/fibers

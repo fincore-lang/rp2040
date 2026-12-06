@@ -17,7 +17,7 @@ func nextDelayMs(cycle u32) u32 {
 	return 500
 }
 
-func main() with Div {
+func main() with Guarded, Unsafe {
 	rp2040.InitGPIO(rp2040.PicoLEDPin)
 	rp2040.PinSetOutput(rp2040.PicoLEDPin)
 	rp2040.UART0Init(67, 52) // 115200 baud @ 125 MHz
