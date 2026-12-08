@@ -9,26 +9,29 @@
 //   finc build --target=rp2040 -o fibers.uf2 ./examples/fibers
 package main
 
-import "github.com/fincore-lang/rp2040"
+import (
+	"std/fiber"
+	"github.com/fincore-lang/rp2040"
+)
 
-func main(clock Clock) with Guarded, Unsafe {
+func main(rt fiber.Runtime, clock Clock) error with Guarded, Unsafe {
 	rp2040.InitGPIO(rp2040.PicoLEDPin)
 	rp2040.PinSetOutput(rp2040.PicoLEDPin)
 	rp2040.UART0Init(67, 52) // 115200 baud @ 125 MHz
 	rp2040.UART0Write(const []byte("FinCore RP2040 cooperative fibers ready!\r\n"))
 
-	scope s := NewFiberScope(1, 4) {
-		_ = s.Go(func() with Guarded, Unsafe {
-			for {
-				rp2040.PinToggle(rp2040.PicoLEDPin)
-				_ = clock.Sleep(250 * Millisecond)
-			}
-		})
-		_ = s.Go(func() with Guarded, Unsafe {
-			for {
-				rp2040.UART0Write(const []byte("tick\r\n"))
-				_ = clock.Sleep(1000 * Millisecond)
-			}
-		})
-	}
+	s := rt.NewScope(1, 2)
+	s.Go(func() with Guarded, Unsafe {
+		for {
+			rp2040.PinToggle(rp2040.PicoLEDPin)
+			_ = clock.Sleep(250 * Millisecond)
+		}
+	})
+	s.Go(func() with Guarded, Unsafe {
+		for {
+			rp2040.UART0Write(const []byte("tick\r\n"))
+			_ = clock.Sleep(1000 * Millisecond)
+		}
+	})
+	return nil
 }
