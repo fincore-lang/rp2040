@@ -1,12 +1,4 @@
-// FinCore Cooperative Fibers on Raspberry Pi Pico (RP2040, ARM Cortex-M0+)!
-// Runs 2 concurrent cooperative fibers in 264 KiB SRAM with ZERO RTOS, ZERO C,
-// ZERO arm-none-eabi-gcc, and compile-time E4006 guarded productivity proof:
-//
-//   - Fiber 1: Blinks the Pico onboard LED (GPIO 25) every 250 ms via `clock.Sleep`
-//   - Fiber 2: Emits a periodic UART0 heartbeat every 1000 ms via `clock.Sleep`
-//
-// Build bootable UF2:
-//   finc build --target=rp2040 -o fibers.uf2 ./examples/fibers
+// FinCore Cooperative Fibers on Raspberry Pi Pico (RP2040, ARM Cortex-M0+) — ZERO `unsafe`!
 package main
 
 import (
@@ -14,22 +6,22 @@ import (
 	"github.com/fincore-lang/rp2040"
 )
 
-func main(rt fiber.Runtime, clock Clock) error with Guarded, Unsafe {
-	rp2040.InitGPIO(rp2040.PicoLEDPin)
-	rp2040.PinSetOutput(rp2040.PicoLEDPin)
-	rp2040.UART0Init(67, 52) // 115200 baud @ 125 MHz
-	rp2040.UART0Write(const []byte("FinCore RP2040 cooperative fibers ready!\r\n"))
+func main(rt fiber.Runtime, clock Clock, mmio MMIO) error with Guarded {
+	rp2040.InitGPIO(mmio, rp2040.PicoLEDPin)
+	rp2040.PinSetOutput(mmio, rp2040.PicoLEDPin)
+	rp2040.UART0Init(mmio, 67, 52) // 115200 baud @ 125 MHz
+	rp2040.UART0Write(mmio, const []byte("FinCore RP2040 cooperative fibers ready!\r\n"))
 
 	s := rt.NewScope(1, 2)
-	s.Go(func() with Guarded, Unsafe {
+	s.Go(func() with Guarded {
 		for {
-			rp2040.PinToggle(rp2040.PicoLEDPin)
+			rp2040.PinToggle(mmio, rp2040.PicoLEDPin)
 			_ = clock.Sleep(250 * Millisecond)
 		}
 	})
-	s.Go(func() with Guarded, Unsafe {
+	s.Go(func() with Guarded {
 		for {
-			rp2040.UART0Write(const []byte("tick\r\n"))
+			rp2040.UART0Write(mmio, const []byte("tick\r\n"))
 			_ = clock.Sleep(1000 * Millisecond)
 		}
 	})

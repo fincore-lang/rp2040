@@ -1,15 +1,8 @@
-// Bare-metal Raspberry Pi Pico (RP2040, ARM Cortex-M0+) LED blink & UART0 demo.
-//
-// Build bootable UF2 firmware (zero C compiler, zero arm-none-eabi toolchain!):
-//   finc build --target=rp2040 -o blink.uf2 ./examples/blink
-//
-// Verify exact 264 KiB SRAM static memory certificate:
-//   finc mem --target=rp2040 ./examples/blink
+// Bare-metal Raspberry Pi Pico (RP2040, ARM Cortex-M0+) LED blink & UART0 demo — ZERO `unsafe`!
 package main
 
 import "github.com/fincore-lang/rp2040"
 
-// Pure Layer-2 helper: computes next blink half-period (statically proven total!).
 func nextDelayMs(cycle u32) u32 {
 	if (cycle & 1) == 0 {
 		return 250
@@ -17,16 +10,16 @@ func nextDelayMs(cycle u32) u32 {
 	return 500
 }
 
-func main() with Guarded, Unsafe {
-	rp2040.InitGPIO(rp2040.PicoLEDPin)
-	rp2040.PinSetOutput(rp2040.PicoLEDPin)
-	rp2040.UART0Init(67, 52) // 115200 baud @ 125 MHz
-	rp2040.UART0Write(const []byte("FinCore RP2040 ready!\r\n"))
+func main(mmio MMIO) with Guarded {
+	rp2040.InitGPIO(mmio, rp2040.PicoLEDPin)
+	rp2040.PinSetOutput(mmio, rp2040.PicoLEDPin)
+	rp2040.UART0Init(mmio, 67, 52) // 115200 baud @ 125 MHz
+	rp2040.UART0Write(mmio, const []byte("FinCore RP2040 ready!\r\n"))
 
 	var cycle u32 = 0
 	for {
-		rp2040.PinToggle(rp2040.PicoLEDPin)
-		rp2040.DelayMs(nextDelayMs(cycle))
+		rp2040.PinToggle(mmio, rp2040.PicoLEDPin)
+		rp2040.DelayMs(mmio, nextDelayMs(cycle))
 		cycle++
 	}
 }
